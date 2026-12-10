@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1song</title>
+  <meta property="og:title" content="1song">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, "Leelawadee UI", sans-serif;
+      background: #101716;
+      color: #f4faf7;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+    }
+
+    main {
+      box-sizing: border-box;
+      width: min(100%, 800px);
+      padding: clamp(24px, 5vw, 40px) clamp(12px, 4vw, 40px);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 6vw, 3rem);
+      line-height: 1.2;
+    }
+
+    #artist {
+      margin: 8px 0 24px;
+      color: #b7cbc2;
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      min-height: 200px;
+      border: 0;
+      border-radius: 12px;
+      background: #080c0b;
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <section id="song" hidden aria-labelledby="title">
+      <h1 id="title"></h1>
+      <p id="artist"></p>
+      <iframe id="player" title="ตัวเล่น YouTube"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+    </section>
+    <noscript>กรุณาเปิดใช้งาน JavaScript เพื่อสุ่มเพลง</noscript>
+  </main>
+  <script>
+    // ใส่รหัสจากพารามิเตอร์ v ของลิงก์ YouTube ใน videoId
+    const songs = [
+      { title: "รอยยิ้ม", artist: "Scrubb", videoId: "czvDyFfVoVU" },
+      { title: "คู่กัน", artist: "Scrubb", videoId: "SDvYqwJ0Vy0" },
+      { title: "เธอทั้งนั้น", artist: "Groove Riders", videoId: "TypXSKNsnhw" },
+      { title: "หยุด", artist: "Groove Riders", videoId: "jsBeyUZbOqw" },
+      { title: "แค่คุณ", artist: "Musketeers", videoId: "16-wFAbvQiU" },
+      { title: "ดาวหางฮัลเลย์", artist: "fellow fellow", videoId: "GL_GqP6XMxc" },
+      { title: "โต๊ะริม", artist: "NONT TANONT", videoId: "BpefC5CzI7c" },
+      { title: "ซูลูปาก้า ตาปาเฮ้", artist: "The TOYS", videoId: "" },
+      { title: "Reborn", artist: "Atom ชนกันต์", videoId: "W_2Pmu8d3IM" },
+      { title: "รักแรกพบ", artist: "Tattoo Colour", videoId: "mXEX4I0FNRs" },
+      { title: "Sunday Morning", artist: "Maroon 5", videoId: "S2Cti12XBw4" },
+      { title: "Best Part", artist: "Daniel Caesar feat. H.E.R.", videoId: "zNhtz0Lygik" },
+      { title: "Nothing", artist: "Bruno Major", videoId: "ucRVDoFkcxc" },
+      { title: "Banana Pancakes", artist: "Jack Johnson", videoId: "7zK_m0zZGGg" },
+      { title: "Yellow", artist: "Coldplay", videoId: "yKNxeF4KMsY" },
+      { title: "Levitating", artist: "Dua Lipa", videoId: "OsfAnsMY21M" },
+      { title: "September", artist: "Earth, Wind & Fire", videoId: "Gs069dndIYk" },
+      { title: "CAN’T STOP THE FEELING!", artist: "Justin Timberlake", videoId: "ru0K8uYEZWw" },
+      { title: "I’m Yours", artist: "Jason Mraz", videoId: "EkHTsc9PU2A" },
+      { title: "Just the Way You Are", artist: "Bruno Mars", videoId: "LjhCEhWiKXk" },
+    ];
+
+    function showRandomSong() {
+      const playable = songs.filter(({ videoId }) => /^[A-Za-z0-9_-]{11}$/.test(videoId));
+      if (playable.length === 0) return;
+
+      const storageKey = "one-song:last-video-id";
+      let lastVideoId;
+      try {
+        lastVideoId = sessionStorage.getItem(storageKey);
+      } catch {
+        // ยังสุ่มเพลงได้เมื่อเบราว์เซอร์ปิดการใช้ sessionStorage
+      }
+
+      const alternatives = playable.filter(({ videoId }) => videoId !== lastVideoId);
+      const candidates = alternatives.length ? alternatives : playable;
+      const { title, artist, videoId } = candidates[Math.floor(Math.random() * candidates.length)];
+
+      try {
+        sessionStorage.setItem(storageKey, videoId);
+      } catch {
+        // ตัวเล่นยังเปิดได้แม้จะบันทึกเพลงล่าสุดไม่ได้
+      }
+
+      document.getElementById("title").textContent = title;
+      document.getElementById("artist").textContent = artist;
+      const player = document.getElementById("player");
+      player.title = `ตัวเล่น YouTube: ${title} — ${artist}`;
+      player.src = `https://www.youtube.com/embed/${videoId}?autoplay=0&playsinline=1&hl=th`;
+      document.getElementById("song").hidden = false;
+    }
+
+    showRandomSong();
+  </script>
+</body>
+</html>
